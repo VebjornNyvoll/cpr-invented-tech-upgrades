@@ -1,0 +1,42 @@
+{
+  "id": "cpr-invented-tech-upgrades",
+  "title": "Invented Tech Upgrades",
+  "description": "Implements the Invented Tech Upgrades DLC for Cyberpunk Red, featuring 18 Tech Upgrades from 6 NPC Techs including Android Ace, Jack Sawyer, Lotos, Never Naughty Nedd, Troy Gordon, and Tweak.",
+  "version": "0.1.0",
+  "authors": [
+    {
+      "name": "Vebjørn",
+      "url": "https://github.com/VebjornNyvoll"
+    }
+  ],
+  "compatibility": {
+    "minimum": "12",
+    "verified": "12",
+    "maximum": "13"
+  },
+  "esmodules": ["scripts/main.mjs"],
+  "styles": ["styles/module.css"],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "languages/en.json"
+    }
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "cyberpunk-red-core",
+        "type": "system",
+        "compatibility": {
+          "minimum": "0.89.1",
+          "verified": "0.89.2"
+        }
+      }
+    ]
+  },
+  "url": "https://github.com/VebjornNyvoll/cpr-invented-tech-upgrades",
+  "manifest": "https://github.com/VebjornNyvoll/cpr-invented-tech-upgrades/releases/latest/download/module.json",
+  "download": "https://github.com/VebjornNyvoll/cpr-invented-tech-upgrades/releases/download/v0.1.0/module.zip",
+  "bugs": "https://github.com/VebjornNyvoll/cpr-invented-tech-upgrades/issues"
+}
