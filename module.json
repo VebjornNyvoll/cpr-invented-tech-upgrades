@@ -27,7 +27,7 @@
     {
       "name": "Invented Tech Upgrades",
       "sorting": "m",
-      "packs": ["invented-tech-upgrades"]
+      "packs": ["invented-tech-upgrades", "invented-tech-upgrades-journals"]
     }
   ],
   "packs": [
@@ -36,6 +36,13 @@
       "type": "Item",
       "name": "invented-tech-upgrades",
       "path": "packs/invented-tech-upgrades",
+      "system": "cyberpunk-red-core"
+    },
+    {
+      "label": "Invented Tech Upgrades - Reference",
+      "type": "JournalEntry",
+      "name": "invented-tech-upgrades-journals",
+      "path": "packs/invented-tech-upgrades-journals",
       "system": "cyberpunk-red-core"
     }
   ],

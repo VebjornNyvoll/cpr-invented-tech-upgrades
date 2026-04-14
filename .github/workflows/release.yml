@@ -34,9 +34,10 @@ jobs:
             templates/ \
             languages/ \
             packs/ \
+            icons/ \
             LICENSE \
             README.md \
-            -x "*.git*" "node_modules/*" ".github/*" "*.md" || true
+            -x "*.git*" "node_modules/*" ".github/*" "IMAGE_PROMPTS.md" || true
 
       - name: Upload release assets
         uses: softprops/action-gh-release@v2

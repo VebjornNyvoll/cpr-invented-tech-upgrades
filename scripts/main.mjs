@@ -1,5 +1,6 @@
 const MODULE_ID = "cpr-invented-tech-upgrades";
-const PACK_NAME = "invented-tech-upgrades";
+const ITEMS_PACK = "invented-tech-upgrades";
+const JOURNALS_PACK = "invented-tech-upgrades-journals";
 
 /**
  * Initialize module - register settings, hooks, and configuration.
@@ -19,61 +20,75 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "compendiumPopulated", {
     scope: "world",
     config: false,
-    type: Boolean,
-    default: false,
+    type: Number,
+    default: 0,
   });
 });
 
 /**
  * Module ready - world data is loaded, safe to access actors/items.
- * On first load, populates the compendium with all 18 Invented Tech Upgrades.
+ * On first load, populates the compendiums.
  */
 Hooks.once("ready", async () => {
   if (!game.settings.get(MODULE_ID, "enabled")) return;
   console.log(`${MODULE_ID} | Ready`);
 
-  await populateCompendium();
+  await populateCompendiums();
 });
 
 /**
- * Populate the module compendium if it hasn't been populated yet.
+ * Populate a single compendium pack if it's empty.
+ * @returns {number} Number of documents created.
  */
-async function populateCompendium() {
-  if (game.settings.get(MODULE_ID, "compendiumPopulated")) return;
-
-  const pack = game.packs.get(`${MODULE_ID}.${PACK_NAME}`);
+async function populatePack(packKey, data, documentClass) {
+  const pack = game.packs.get(`${MODULE_ID}.${packKey}`);
   if (!pack) {
-    console.warn(`${MODULE_ID} | Compendium pack "${PACK_NAME}" not found.`);
-    return;
+    console.warn(`${MODULE_ID} | Pack "${packKey}" not found.`);
+    return 0;
   }
 
-  // If already has items, mark as populated and skip
   const index = await pack.getIndex();
-  if (index.size > 0) {
-    await game.settings.set(MODULE_ID, "compendiumPopulated", true);
-    return;
-  }
+  if (index.size > 0) return 0;
 
-  console.log(`${MODULE_ID} | Populating compendium with Invented Tech Upgrades...`);
-
-  const { UPGRADES } = await import("./upgrade-data.mjs");
-
-  // Unlock pack for writing
   const wasLocked = pack.locked;
   if (wasLocked) await pack.configure({ locked: false });
 
   try {
-    await Item.createDocuments(UPGRADES, { pack: pack.collection });
-    await game.settings.set(MODULE_ID, "compendiumPopulated", true);
-    ui.notifications.info(
-      `${MODULE_ID} | Compendium populated with ${UPGRADES.length} Invented Tech Upgrades.`
-    );
-    console.log(`${MODULE_ID} | Successfully created ${UPGRADES.length} items in compendium.`);
+    await documentClass.createDocuments(data, { pack: pack.collection });
+    console.log(`${MODULE_ID} | Created ${data.length} documents in "${packKey}".`);
+    return data.length;
   } catch (err) {
-    console.error(`${MODULE_ID} | Failed to populate compendium:`, err);
-    ui.notifications.error(`${MODULE_ID} | Failed to populate compendium. Check the console for details.`);
+    console.error(`${MODULE_ID} | Failed to populate "${packKey}":`, err);
+    return 0;
+  } finally {
+    if (wasLocked) await pack.configure({ locked: true });
+  }
+}
+
+/**
+ * Populate all module compendiums if they haven't been populated yet.
+ * Uses a version number so we can re-populate if new content is added.
+ */
+async function populateCompendiums() {
+  const CURRENT_VERSION = 1;
+  if (game.settings.get(MODULE_ID, "compendiumPopulated") >= CURRENT_VERSION) return;
+
+  console.log(`${MODULE_ID} | Populating compendiums...`);
+
+  const [{ UPGRADES }, { JOURNAL_ENTRIES }] = await Promise.all([
+    import("./upgrade-data.mjs"),
+    import("./journal-data.mjs"),
+  ]);
+
+  const [itemCount, journalCount] = await Promise.all([
+    populatePack(ITEMS_PACK, UPGRADES, Item),
+    populatePack(JOURNALS_PACK, JOURNAL_ENTRIES, JournalEntry),
+  ]);
+
+  const total = itemCount + journalCount;
+  if (total > 0) {
+    ui.notifications.info(`Invented Tech Upgrades | Populated ${itemCount} items and ${journalCount} journal(s).`);
   }
 
-  // Re-lock if it was locked before
-  if (wasLocked) await pack.configure({ locked: true });
+  await game.settings.set(MODULE_ID, "compendiumPopulated", CURRENT_VERSION);
 }

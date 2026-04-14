@@ -30,7 +30,7 @@ function defaultModifiers() {
 /**
  * Build a full itemUpgrade system data object.
  */
-function buildUpgrade({ name, page, price, upgradeType, description, modifierOverrides = {}, size = 1, isElectronic = false }) {
+function buildUpgrade({ name, page, price, upgradeType, description, img = "icons/svg/upgrade.svg", modifierOverrides = {}, size = 1, isElectronic = false }) {
   const mods = defaultModifiers();
   for (const [key, val] of Object.entries(modifierOverrides)) {
     mods[key] = { ...mods[key], ...val };
@@ -39,7 +39,7 @@ function buildUpgrade({ name, page, price, upgradeType, description, modifierOve
   return {
     name,
     type: "itemUpgrade",
-    img: "icons/svg/upgrade.svg",
+    img,
     system: {
       description: { value: description },
       source: { book: SOURCE_BOOK, page },
