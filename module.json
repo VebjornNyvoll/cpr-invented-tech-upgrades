@@ -23,6 +23,22 @@
       "path": "languages/en.json"
     }
   ],
+  "packFolders": [
+    {
+      "name": "Invented Tech Upgrades",
+      "sorting": "m",
+      "packs": ["invented-tech-upgrades"]
+    }
+  ],
+  "packs": [
+    {
+      "label": "Invented Tech Upgrades",
+      "type": "Item",
+      "name": "invented-tech-upgrades",
+      "path": "packs/invented-tech-upgrades",
+      "system": "cyberpunk-red-core"
+    }
+  ],
   "relationships": {
     "systems": [
       {
